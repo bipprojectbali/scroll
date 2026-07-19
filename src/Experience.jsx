@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import Forest from './Forest.jsx'
 import Mosque from './Mosque.jsx'
 import Fauna from './Fauna.jsx'
+import Approach from './Approach.jsx'
 import { WAYPOINTS, PALETTE, MOSQUE_POS } from './scenes.config.js'
 
 // Interpolasi katmull-rom sederhana lewat daftar waypoint, dikendalikan scroll.
@@ -77,6 +78,7 @@ export default function Experience() {
       <Sparkles count={80} scale={[24, 12, 60]} size={2} speed={0.3} color={PALETTE.sparkle} />
 
       <Forest count={140} seed={7} />
+      <Approach />
       <Mosque position={MOSQUE_POS} />
       <Fauna />
     </>

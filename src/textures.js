@@ -93,6 +93,32 @@ function dirt() {
   return toTexture(c)
 }
 
+// Jalan setapak: kerikil/tanah padat kecokelatan terang (path block).
+function pathBlock() {
+  const size = 16
+  const { c, ctx } = makeCanvas(size)
+  const rng = rngFrom(1111)
+  speckle(ctx, size, '#9a7a4e', [
+    { color: '#856841', count: 55 },
+    { color: '#b09466', count: 35 },
+    { color: '#6f5636', count: 20 },
+  ], rng)
+  return toTexture(c)
+}
+
+// Air: biru bertingkat dengan sedikit kilau, dipakai semi-transparan.
+function waterTex() {
+  const size = 16
+  const { c, ctx } = makeCanvas(size)
+  const rng = rngFrom(1212)
+  speckle(ctx, size, '#3f7fc0', [
+    { color: '#356fb0', count: 45 },
+    { color: '#5a9ad8', count: 35 },
+    { color: '#bcd8f2', count: 8 }, // pantulan langit
+  ], rng)
+  return toTexture(c)
+}
+
 // Sisi blok grass: pita rumput di atas, tanah di bawah (khas Minecraft).
 function grassSide() {
   const size = 16
@@ -251,6 +277,8 @@ export function getTextures() {
     gold: gold(),
     glass: windowGlass(),
     deer: deerFur(),
+    path: pathBlock(),
+    water: waterTex(),
   }
   return _cache
 }
