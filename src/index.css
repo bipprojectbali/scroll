@@ -1,0 +1,23 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0a0f0a;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  color: #eef3ea;
+}
+
+/* Hormati preferensi reduced-motion: sembunyikan cue scroll, biarkan konten statis */
+@media (prefers-reduced-motion: reduce) {
+  .scroll-cue {
+    display: none;
+  }
+}
