@@ -1,22 +1,30 @@
 import { useMemo } from 'react'
 import { Instances, Instance } from '@react-three/drei'
-import { getTextures } from './textures.js'
 import { makeMosque } from './mosque.gen.js'
 
-// Masjid agung voxel di ujung jalur terbang (finale). Semua blok prosedural,
-// di-instance per material (stone/dome/gold/glass) → beberapa draw call saja.
+// Masjid agung sebagai finale. Voxel-based tapi kini flat-shaded warna solid
+// (tanpa tekstur pixel) supaya menyatu dengan gaya low-poly hutan.
 
-function BlockGroup({ blocks, map, roughness = 1, metalness = 0, emissive }) {
+// Palet masjid low-poly: putih bersih, dua nuansa kubah, emas, kaca teal.
+const COL = {
+  stone: '#eceae2',
+  dome: '#dfe7ec',
+  gold: '#e8b23a',
+  glass: '#3f8a92',
+}
+
+function BlockGroup({ blocks, color, roughness = 0.9, metalness = 0, emissive, emissiveIntensity = 0 }) {
   if (!blocks.length) return null
   return (
     <Instances limit={blocks.length} castShadow receiveShadow>
       <boxGeometry args={[1, 1, 1]} />
       <meshStandardMaterial
-        map={map}
+        color={color}
+        flatShading
         roughness={roughness}
         metalness={metalness}
         emissive={emissive || '#000000'}
-        emissiveIntensity={emissive ? 0.25 : 0}
+        emissiveIntensity={emissiveIntensity}
       />
       {blocks.map((b, i) => (
         <Instance key={i} position={[b.x, b.y, b.z]} />
@@ -26,15 +34,14 @@ function BlockGroup({ blocks, map, roughness = 1, metalness = 0, emissive }) {
 }
 
 export default function Mosque({ position = [0, 0, 0] }) {
-  const tex = useMemo(() => getTextures(), [])
   const m = useMemo(() => makeMosque(), [])
 
   return (
     <group position={position}>
-      <BlockGroup blocks={m.stone} map={tex.stone} roughness={0.9} />
-      <BlockGroup blocks={m.dome} map={tex.dome} roughness={0.7} metalness={0.1} />
-      <BlockGroup blocks={m.gold} map={tex.gold} roughness={0.35} metalness={0.6} />
-      <BlockGroup blocks={m.glass} map={tex.glass} roughness={0.3} emissive={'#3f8a92'} />
+      <BlockGroup blocks={m.stone} color={COL.stone} roughness={0.85} />
+      <BlockGroup blocks={m.dome} color={COL.dome} roughness={0.6} metalness={0.15} />
+      <BlockGroup blocks={m.gold} color={COL.gold} roughness={0.3} metalness={0.7} emissive={COL.gold} emissiveIntensity={0.15} />
+      <BlockGroup blocks={m.glass} color={COL.glass} roughness={0.25} emissive={COL.glass} emissiveIntensity={0.3} />
     </group>
   )
 }

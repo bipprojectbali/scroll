@@ -2,6 +2,19 @@
 
 Semua perubahan penting pada proyek ini dicatat di file ini.
 
+## [0.2.0] - 2026-07-19
+### Changed
+- Rombak total gaya visual dari voxel Minecraft ke **low-poly stylized** (referensi Zelda/Monument Valley).
+- Terrain: dari lantai blok datar → plane bergelombang (fBm noise + jitter vertex), vertex-color per ketinggian, flat shading. Koridor tengah diratakan untuk jalur.
+- Pohon: dari kubus bertumpuk → batang cylinder + kanopi icosahedron ter-jitter, flat-shaded, warna hijau bervariasi + aksen kemerahan. Semua di-merge (satu draw call).
+- Rumput: dari kotak → bilah segitiga miring instanced yang bergoyang tertiup angin.
+- Masjid & jalan/air: dihaluskan ke warna solid flat-shaded (tanpa tekstur pixel).
+- Langit: skydome gradient (shader) + directional light 2048px untuk bayangan yang mendefinisikan bentuk; fog cerah.
+- Palet cerah terkendali (saturasi ditahan, highlight hangat) — best-practice low-poly.
+
+### Removed
+- Tekstur pixel-art voxel (bark, stone, dome, gold, glass, grass, dirt, path, water) dan generator blok voxel yang tidak lagi dipakai.
+
 ## [0.1.0] - 2026-07-19
 ### Added
 - Scroll-driven fly-through: scroll menggerakkan kamera menyusuri jalur (Catmull-Rom), bukan animasi waktu.

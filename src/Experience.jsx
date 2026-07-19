@@ -6,7 +6,9 @@ import Forest from './Forest.jsx'
 import Mosque from './Mosque.jsx'
 import Fauna from './Fauna.jsx'
 import Approach from './Approach.jsx'
-import { WAYPOINTS, PALETTE, MOSQUE_POS } from './scenes.config.js'
+import Sky from './Sky.jsx'
+import { LP } from './lowpoly.js'
+import { WAYPOINTS, MOSQUE_POS } from './scenes.config.js'
 
 // Interpolasi katmull-rom sederhana lewat daftar waypoint, dikendalikan scroll.
 // offset (0..1) → posisi sepanjang jalur. Inilah inti "scroll = gerak kamera".
@@ -54,30 +56,30 @@ export default function Experience() {
 
   return (
     <>
-      <color attach="background" args={[PALETTE.sky]} />
-      {/* Fog terbuka: cukup jauh agar masjid di ujung tersingkap dari kabut */}
-      <fog attach="fog" args={[PALETTE.fog, 18, 120]} />
+      <Sky />
+      {/* Fog cerah untuk kedalaman low-poly; masjid tersingkap perlahan */}
+      <fog attach="fog" args={[LP.fog, 40, 175]} />
 
-      {/* Hemisphere = "saklar siang hari": cahaya langit dari atas, pantulan
-          tanah dari bawah. Ini yang bikin bayangan tidak pekat/menakutkan. */}
-      <hemisphereLight
-        intensity={1.1}
-        color={PALETTE.skyLight}
-        groundColor={PALETTE.groundLight}
-      />
-      <ambientLight intensity={0.5} color={PALETTE.sunlight} />
-      {/* Matahari hangat menembus kanopi */}
+      {/* Cahaya langit lembut + directional kuat: bayangan yang mendefinisikan
+          bentuk (kunci low-poly, per riset). */}
+      <hemisphereLight intensity={0.85} color={LP.skyBottom} groundColor={LP.grassLow} />
+      <ambientLight intensity={0.35} color={LP.sun} />
       <directionalLight
         ref={lightRef}
-        intensity={2.6}
-        color={PALETTE.sunlight}
+        intensity={2.4}
+        color={LP.sun}
         castShadow
-        shadow-mapSize={[1024, 1024]}
+        shadow-mapSize={[2048, 2048]}
+        shadow-camera-far={120}
+        shadow-camera-left={-60}
+        shadow-camera-right={60}
+        shadow-camera-top={60}
+        shadow-camera-bottom={-60}
       />
-      {/* Serbuk/debu melayang kena sinar matahari */}
-      <Sparkles count={80} scale={[24, 12, 60]} size={2} speed={0.3} color={PALETTE.sparkle} />
+      {/* Serbuk melayang lembut kena cahaya */}
+      <Sparkles count={60} scale={[26, 10, 70]} size={2} speed={0.25} color={LP.sun} />
 
-      <Forest count={140} seed={7} />
+      <Forest />
       <Approach />
       <Mosque position={MOSQUE_POS} />
       <Fauna />

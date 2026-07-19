@@ -26,24 +26,6 @@ export const CAPTIONS = [
   { at: 0.8, until: 0.98, title: 'Masjid Agung', body: 'Satu penerbangan, tanpa potongan.' },
 ]
 
-// Palet hutan birch bergaya Minecraft, siang cerah — satu sumber warna
-// untuk fog, cahaya, dan material blok.
-export const PALETTE = {
-  fog: '#cfe6f5', // kabut biru-terang kebiruan di kejauhan
-  ground: '#6ab04c', // rumput hijau (permukaan atas)
-  dirt: '#8a6a44', // tanah (sisi blok)
-  trunk: '#dcdcc8', // kulit birch putih-krem
-  trunkSpeckle: '#4a4a3e', // bercak gelap khas birch
-  foliage: '#5aa83a', // daun hijau
-  foliageLit: '#9fd96a', // daun kena matahari
-  grassBlade: '#7cc24a', // rumput tinggi
-  sunlight: '#fff4d6', // sinar matahari hangat
-  skyLight: '#cfe8ff', // cahaya langit (hemisphere atas)
-  groundLight: '#7a9a4a', // pantulan tanah (hemisphere bawah)
-  sky: '#8fd0f5', // langit biru siang
-  cloud: '#ffffff', // awan kotak
-  sparkle: '#ffffff', // serbuk melayang (seperti di art Minecraft)
-}
-
-// Warna bunga blocky (dipilih acak per instance).
+// Warna bunga low-poly (dipilih acak per instance). Palet scene lainnya ada
+// di lowpoly.js (LP).
 export const FLOWER_COLORS = ['#e86ab0', '#7a6ad9', '#f2d94a', '#ffffff', '#e85a4a']
