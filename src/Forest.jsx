@@ -1,80 +1,117 @@
 import { useMemo } from 'react'
 import * as THREE from 'three'
-import { PALETTE } from './scenes.config.js'
+import { Instances, Instance } from '@react-three/drei'
+import { PALETTE, FLOWER_COLORS } from './scenes.config.js'
+import { getTextures, grassBlockMaterials } from './textures.js'
+import {
+  seededRandom,
+  makeTrees,
+  makeTrunkBlocks,
+  makeCanopyBlocks,
+  makeGroundDetails,
+  makeGroundBlocks,
+  makeClouds,
+} from './forest.gen.js'
 
-// Hutan proseduralk: pohon = batang (silinder) + kanopi (kerucut/ikosahedron).
-// Semua digenerate dari kode — nol aset eksternal, nol biaya.
-// Deterministik (seed sederhana) supaya layout stabil antar render/build.
+// Hutan birch bergaya Minecraft. Semua = kubus, digenerate prosedural.
+// Daun & batang di-instance (ribuan kubus, satu draw call per grup) → ringan.
 
-function seededRandom(seed) {
-  let s = seed % 2147483647
-  if (s <= 0) s += 2147483646
-  return () => {
-    s = (s * 16807) % 2147483647
-    return (s - 1) / 2147483646
-  }
+function GroundBase({ grassMats }) {
+  // Lantai = satu box tebal ber-permukaan rumput (top=grass, sisi=grassSide,
+  // bawah=dirt). Satu solid → tidak ada z-fighting seperti versi plane+box.
+  return (
+    <mesh position={[0, -2, -18]} receiveShadow material={grassMats}>
+      <boxGeometry args={[110, 4, 130]} />
+    </mesh>
+  )
 }
 
-function makeTrees(count, rng) {
-  const trees = []
-  for (let i = 0; i < count; i++) {
-    const side = rng() > 0.5 ? 1 : -1
-    // Sebar di dua sisi koridor terbang (sumbu Z), hindari tengah jalur.
-    const x = side * (2 + rng() * 14)
-    const z = 24 - rng() * 62 // sepanjang lintasan penerbangan
-    const h = 4 + rng() * 8
-    const trunkR = 0.12 + rng() * 0.22
-    const lit = rng() > 0.6
-    trees.push({ key: i, x, z, h, trunkR, lit, twist: rng() * Math.PI })
-  }
-  return trees
-}
-
-export default function Forest({ count = 140, seed = 7 }) {
-  const rng = useMemo(() => seededRandom(seed), [seed])
-  const trees = useMemo(() => makeTrees(count, rng), [count, rng])
-
-  const trunkMat = useMemo(
-    () => new THREE.MeshStandardMaterial({ color: PALETTE.trunk, roughness: 0.9 }),
-    [],
-  )
-  const foliageMat = useMemo(
-    () => new THREE.MeshStandardMaterial({ color: PALETTE.foliage, roughness: 0.8, flatShading: true }),
-    [],
-  )
-  const foliageLitMat = useMemo(
-    () => new THREE.MeshStandardMaterial({ color: PALETTE.foliageLit, roughness: 0.7, flatShading: true }),
-    [],
-  )
+export default function Forest({ count = 90, seed = 7 }) {
+  const tex = useMemo(() => getTextures(), [])
+  const grassMats = useMemo(() => grassBlockMaterials(THREE, tex), [tex])
+  const data = useMemo(() => {
+    const rng = seededRandom(seed)
+    const trees = makeTrees(count, rng)
+    return {
+      trunks: makeTrunkBlocks(trees),
+      canopy: makeCanopyBlocks(trees, rng),
+      ground: makeGroundDetails(count * 5, rng),
+      mounds: makeGroundBlocks(rng),
+      clouds: makeClouds(28, rng),
+    }
+  }, [count, seed])
 
   return (
     <group>
-      {/* Lantai hutan */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -18]} receiveShadow>
-        <planeGeometry args={[120, 120]} />
-        <meshStandardMaterial color={PALETTE.ground} roughness={1} />
-      </mesh>
+      <GroundBase grassMats={grassMats} />
 
-      {trees.map((t) => (
-        <group key={t.key} position={[t.x, 0, t.z]} rotation={[0, t.twist, 0]}>
-          <mesh position={[0, t.h / 2, 0]} material={trunkMat} castShadow>
-            <cylinderGeometry args={[t.trunkR * 0.6, t.trunkR, t.h, 6]} />
+      {/* Pundukan blok grass bertingkat → lantai tidak datar/gundul.
+          Instanced (satu draw call) memakai tekstur sisi-rumput di semua sisi. */}
+      <Instances limit={data.mounds.length} castShadow receiveShadow>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial map={tex.grassSide} roughness={1} />
+        {data.mounds.map((b, i) => (
+          <Instance key={i} position={[b.x, b.y + 0.5, b.z]} />
+        ))}
+      </Instances>
+
+      {/* Batang birch — kubus 1×1 bertumpuk, tekstur kulit birch */}
+      <Instances limit={data.trunks.length} castShadow>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial map={tex.bark} roughness={0.85} />
+        {data.trunks.map((b, i) => (
+          <Instance key={i} position={[b.x, b.y, b.z]} />
+        ))}
+      </Instances>
+
+      {/* Daun — dua grup (biasa & kena matahari) untuk variasi */}
+      <Instances limit={data.canopy.length} castShadow>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial map={tex.leaf} roughness={0.9} />
+        {data.canopy.filter((b) => !b.lit).map((b, i) => (
+          <Instance key={i} position={[b.x, b.y, b.z]} />
+        ))}
+      </Instances>
+      <Instances limit={data.canopy.length}>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial map={tex.leafLit} roughness={0.85} />
+        {data.canopy.filter((b) => b.lit).map((b, i) => (
+          <Instance key={i} position={[b.x, b.y, b.z]} />
+        ))}
+      </Instances>
+
+      {/* Rumput tinggi — rumpun kotak rapat, tinggi bervariasi (tekstur rumput) */}
+      <Instances limit={data.ground.grass.length}>
+        <boxGeometry args={[0.5, 1, 0.5]} />
+        <meshStandardMaterial map={tex.grassTop} roughness={1} />
+        {data.ground.grass.map((g, i) => {
+          const h = 0.5 + (i % 5) * 0.14 // variasi tinggi deterministik
+          return <Instance key={i} position={[g.x, h / 2, g.z]} scale={[1, h, 1]} />
+        })}
+      </Instances>
+
+      {/* Bunga — batang + kepala warna-warni */}
+      {data.ground.flowers.map((f, i) => (
+        <group key={i} position={[f.x, 0, f.z]}>
+          <mesh position={[0, 0.4, 0]}>
+            <boxGeometry args={[0.1, 0.8, 0.1]} />
+            <meshStandardMaterial color={PALETTE.grassBlade} />
           </mesh>
-          <mesh
-            position={[0, t.h + 0.6, 0]}
-            material={t.lit ? foliageLitMat : foliageMat}
-            castShadow
-          >
-            <icosahedronGeometry args={[1.1 + t.h * 0.12, 0]} />
-          </mesh>
-          <mesh
-            position={[0, t.h - 0.6, 0]}
-            material={t.lit ? foliageLitMat : foliageMat}
-          >
-            <icosahedronGeometry args={[0.9 + t.h * 0.1, 0]} />
+          <mesh position={[0, 0.9, 0]}>
+            <boxGeometry args={[0.32, 0.32, 0.32]} />
+            <meshStandardMaterial color={FLOWER_COLORS[f.color]} roughness={0.7} />
           </mesh>
         </group>
       ))}
+
+      {/* Awan kotak melayang */}
+      <Instances limit={data.clouds.length}>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial color={PALETTE.cloud} roughness={1} transparent opacity={0.9} />
+        {data.clouds.map((c, i) => (
+          <Instance key={i} position={[c.x, c.y, c.z]} scale={[c.w, 1, c.d]} />
+        ))}
+      </Instances>
     </group>
   )
 }
