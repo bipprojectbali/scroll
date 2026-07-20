@@ -7,7 +7,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check": "vite build --logLevel warn --outDir .check-dist --emptyOutDir && rm -rf .check-dist"
   },
   "dependencies": {
     "@react-three/drei": "^9.114.0",

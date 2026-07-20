@@ -1,5 +1,7 @@
 node_modules/
 dist/
+.check-dist/
+.devlog/
 .DS_Store
 *.local
 
