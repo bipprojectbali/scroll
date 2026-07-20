@@ -16,7 +16,7 @@ export default function App() {
   return (
     <Canvas
       shadows
-      camera={{ position: [0, 1.6, 24], fov: 55, near: 0.1, far: 200 }}
+      camera={{ position: [0, 1.6, 24], fov: 55, near: 0.1, far: 600 }}
       dpr={[1, 2]}
     >
       <Suspense fallback={null}>

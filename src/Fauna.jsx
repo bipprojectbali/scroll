@@ -7,7 +7,7 @@ import { makeButterflies, makeDeer } from './fauna.gen.js'
 // 4 sayap mengepak), jadi jumlahnya lebih sedikit tapi jauh lebih hidup.
 
 export default function Fauna() {
-  const butterflies = useMemo(() => makeButterflies(20), [])
+  const butterflies = useMemo(() => makeButterflies(28), [])
   const deer = useMemo(() => makeDeer(5), [])
   return (
     <>

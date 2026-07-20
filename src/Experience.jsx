@@ -56,9 +56,12 @@ export default function Experience() {
 
   return (
     <>
+      {/* Background solid = jaring pengaman agar langit tak pernah hitam */}
+      <color attach="background" args={[LP.skyBottom]} />
       <Sky />
-      {/* Fog cerah untuk kedalaman low-poly; masjid tersingkap perlahan */}
-      <fog attach="fog" args={[LP.fog, 40, 175]} />
+      {/* Fog cerah untuk kedalaman low-poly; masjid tersingkap perlahan.
+          End < radius skydome (240) supaya kubah langit tetap terlihat. */}
+      <fog attach="fog" args={[LP.fog, 55, 210]} />
 
       {/* Cahaya langit lembut + directional kuat: bayangan yang mendefinisikan
           bentuk (kunci low-poly, per riset). */}

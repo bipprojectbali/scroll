@@ -11,12 +11,12 @@ import { seededRandom } from './forest.gen.js'
 // tetap mulus, meniru "jalan setapak di lembah".
 
 export function terrainHeight(x, z) {
-  const base = fbm(x * 0.03, z * 0.03, 4) // perbukitan besar
-  const detail = fbm(x * 0.12, z * 0.12, 2) * 0.25
-  let h = (base + detail) * 9 - 3
-  // ratakan koridor tengah (jalur): interpolasi ke ~0 saat mendekati x=0
-  const corridor = THREE.MathUtils.clamp(1 - Math.abs(x) / 6, 0, 1)
-  h = THREE.MathUtils.lerp(h, -0.2, corridor * 0.85)
+  // Nyaris datar dengan ombak sangat lembut — menghindari gundukan besar.
+  const base = fbm(x * 0.02, z * 0.02, 3)
+  let h = (base - 0.5) * 1.6
+  // ratakan koridor tengah (jalur) agar path & jalur terbang mulus
+  const corridor = THREE.MathUtils.clamp(1 - Math.abs(x) / 7, 0, 1)
+  h = THREE.MathUtils.lerp(h, 0, corridor * 0.92)
   return h
 }
 
@@ -29,16 +29,14 @@ export default function Terrain() {
     geo.rotateX(-Math.PI / 2)
     const rng = seededRandom(99)
 
+    // PENTING: jangan jitter XZ. Objek (pohon/rumput/path) ditanam memakai
+    // terrainHeight(x,z); kalau XZ digeser, permukaan mesh tak lagi cocok →
+    // objek tampak melayang. Ketinggian Y murni dari terrainHeight.
     const pos = geo.attributes.position
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i)
       const z = pos.getZ(i)
-      // jitter XZ → pecah pola grid (khas low-poly)
-      const jx = x + (rng() - 0.5) * 1.1
-      const jz = z + (rng() - 0.5) * 1.1
-      pos.setX(i, jx)
-      pos.setZ(i, jz)
-      pos.setY(i, terrainHeight(jx, jz))
+      pos.setY(i, terrainHeight(x, z))
     }
 
     const nonIdx = geo.toNonIndexed()
@@ -50,12 +48,15 @@ export default function Terrain() {
     const cWarm = new THREE.Color(LP.grassWarm)
     const tmp = new THREE.Color()
     for (let i = 0; i < p.count; i += 3) {
-      // ketinggian rata-rata segitiga → pilih gradien warna
-      const hy = (p.getY(i) + p.getY(i + 1) + p.getY(i + 2)) / 3
-      const t = THREE.MathUtils.clamp((hy + 3) / 9, 0, 1)
+      // Terrain kini nyaris datar → warna tidak bisa dari ketinggian saja.
+      // Pakai noise 2D per-posisi untuk membaur padang hijau (bercak warm).
+      const mx = (p.getX(i) + p.getX(i + 1) + p.getX(i + 2)) / 3
+      const mz = (p.getZ(i) + p.getZ(i + 1) + p.getZ(i + 2)) / 3
+      const n = fbm(mx * 0.05 + 10, mz * 0.05 + 10, 2) // 0..1
+      const t = THREE.MathUtils.clamp(n, 0, 1)
       if (t < 0.4) tmp.copy(cLow).lerp(cMid, t / 0.4)
-      else if (t < 0.75) tmp.copy(cMid).lerp(cHigh, (t - 0.4) / 0.35)
-      else tmp.copy(cHigh).lerp(cWarm, (t - 0.75) / 0.25)
+      else if (t < 0.78) tmp.copy(cMid).lerp(cHigh, (t - 0.4) / 0.38)
+      else tmp.copy(cHigh).lerp(cWarm, (t - 0.78) / 0.22)
       // sedikit variasi lightness per-face
       tmp.offsetHSL(0, 0, (rng() - 0.5) * 0.05)
       for (let k = 0; k < 3; k++) {

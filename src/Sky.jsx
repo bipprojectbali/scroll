@@ -36,8 +36,8 @@ export default function Sky() {
   }, [])
 
   return (
-    <mesh material={material} scale={[1, 1, 1]}>
-      <sphereGeometry args={[300, 24, 16]} />
+    <mesh material={material} renderOrder={-1}>
+      <sphereGeometry args={[240, 24, 16]} />
     </mesh>
   )
 }

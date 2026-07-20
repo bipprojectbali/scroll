@@ -51,12 +51,13 @@ export default function Approach() {
 
   return (
     <group>
-      {/* Jalan setapak low-poly: blok tipis warna solid, mengikuti terrain */}
+      {/* Jalan setapak low-poly: pelat sangat tipis menempel di terrain
+          (bukan balok tebal → tak lagi melayang seperti sebelumnya) */}
       <Instances limit={path.length} receiveShadow>
-        <boxGeometry args={[1, 0.25, 1]} />
+        <boxGeometry args={[1.05, 0.08, 1.05]} />
         <meshStandardMaterial color={LP.path} flatShading roughness={1} />
         {path.map((b, i) => (
-          <Instance key={i} position={[b.x, b.y + 0.1, b.z]} />
+          <Instance key={i} position={[b.x, b.y + 0.02, b.z]} />
         ))}
       </Instances>
 

@@ -23,7 +23,7 @@ function jitterGeo(geo, amt, rng) {
 
 // Bangun satu pohon → { trunk: geo, leaves: geo } sudah berwarna & ter-translate.
 function buildTree(x, z, rng) {
-  const y = terrainHeight(x, z)
+  const y = terrainHeight(x, z) - 0.4 // benamkan pangkal → tak melayang
   const height = 3.5 + rng() * 4
   const trunkR = 0.28 + rng() * 0.18
 
@@ -39,9 +39,11 @@ function buildTree(x, z, rng) {
   const layers = 2 + Math.floor(rng() * 2)
   for (let l = 0; l < layers; l++) {
     const r = (1.6 + rng() * 0.8) * (1 - l * 0.18)
-    let blob = new THREE.IcosahedronGeometry(r, 0)
-    jitterGeo(blob, r * 0.35, rng)
-    blob.translate(x, y + height + l * r * 0.9, z)
+    // detail 1 = lebih banyak wajah → gumpalan lebih bulat, tak spiky.
+    // jitter kecil (0.12) → tetap faceted tapi tidak berduri tajam.
+    let blob = new THREE.IcosahedronGeometry(r, 1)
+    jitterGeo(blob, r * 0.12, rng)
+    blob.translate(x, y + height + l * r * 0.8, z)
     blobs.push(blob)
   }
   let leaves = mergeGeometries(blobs)

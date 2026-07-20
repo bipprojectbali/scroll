@@ -2,6 +2,18 @@
 
 Semua perubahan penting pada proyek ini dicatat di file ini.
 
+## [0.2.1] - 2026-07-20
+### Fixed
+- Langit hitam: kamera `far` dinaikkan (200→600), skydome dikecilkan (240), fog end < radius, + background solid fallback.
+- Objek melayang (pohon/rumput/path): hentikan jitter XZ terrain (permukaan mesh kini cocok dengan `terrainHeight`), benamkan pangkal.
+- Tanah bergunduk: amplitudo terrain diratakan (±6 → ±1.6), pewarnaan berbasis noise 2D (bukan ketinggian).
+- Dedaunan spiky: subdivisi icosahedron dinaikkan + jitter kanopi dikecilkan → gumpalan bulat.
+- Ukuran kupu-kupu: dikecilkan ~4× (dari seukuran hewan besar → ~5-10 cm), terbang lebih rendah.
+
+### Added
+- Skrip `npm run check` — verifikasi build-only tanpa mengganggu dev server.
+- `CLAUDE.md`, `LIST_SKILLS.md`.
+
 ## [0.2.0] - 2026-07-19
 ### Changed
 - Rombak total gaya visual dari voxel Minecraft ke **low-poly stylized** (referensi Zelda/Monument Valley).

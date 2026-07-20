@@ -66,7 +66,8 @@ export default function GroundCover({ count = 900, seed = 13 }) {
       const side = rng() > 0.5 ? 1 : -1
       const x = side * (2 + rng() * 22)
       const z = 20 - rng() * 76
-      const y = terrainHeight(x, z)
+      // benamkan pangkal 0.1 → bilah tak melayang di atas permukaan
+      const y = terrainHeight(x, z) - 0.1
       if (rng() > 0.06) {
         grass.push({ x, y, z, h: 0.6 + rng() * 0.9, s: 0.8 + rng() * 0.6, rot: rng() * Math.PI })
       } else {
